@@ -7,6 +7,7 @@ import { Features } from "lightningcss";
 import { sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { adminComments } from "./scripts/admin-comments.mjs";
+import { adminMarkdownImport } from "./scripts/admin-markdown-import.mjs";
 import { activatePrewarmListener } from "./scripts/prewarm-listener.mjs";
 
 function pluginImportPath(relativePath) {
@@ -128,9 +129,9 @@ export default defineConfig({
 		responsiveStyles: true,
 	},
 	vite: {
-		plugins: [themePluginCard, postsDateColumns, adminComments],
+		plugins: [themePluginCard, postsDateColumns, adminComments, adminMarkdownImport],
 		optimizeDeps: {
-			rolldownOptions: { plugins: [themePluginCard, postsDateColumns, adminComments] },
+			rolldownOptions: { plugins: [themePluginCard, postsDateColumns, adminComments, adminMarkdownImport] },
 		},
 		css: {
 			// Keep light-dark() native so the footer theme switcher works in
@@ -170,7 +171,12 @@ export default defineConfig({
                 adminEntry: pluginImportPath("./src/plugins/admin.tsx"),
                 componentsEntry: pluginImportPath("./src/plugins/portable-text/index.ts"),
                 options: {},
-            }],
+            }, {
+				id: "markdown-import", version: "0.1.0", format: "native",
+				entrypoint: pluginImportPath("./src/plugins/markdown-import/plugin.ts"),
+				adminEntry: pluginImportPath("./src/plugins/markdown-import/admin.tsx"),
+				options: {},
+			}],
 			database: sqlite({ url: process.env.EMDASH_DATABASE_URL || "file:./data/sqlite/emdash.db" }),
 			storage: local({
 				directory: "./data/uploads",
