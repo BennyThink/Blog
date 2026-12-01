@@ -13,6 +13,8 @@
 !seed/
 !seed/**
 !scripts/
+!scripts/admin-comments.mjs
+!scripts/admin-markdown-import.mjs
 !scripts/container-entrypoint.sh
 !scripts/migrate-post-urls.mjs
 !scripts/prewarm-listener.mjs

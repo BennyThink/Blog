@@ -165,6 +165,7 @@ export default defineConfig({
 			},
 		},
 		emdash({
+			sandboxRunner: "@emdash-cms/sandbox-workerd/sandbox",
 			plugins: [{
                 id: "dmesg-theme", version: "0.1.0", format: "native",
                 entrypoint: pluginImportPath("./src/plugins/dmesg-theme.ts"),
