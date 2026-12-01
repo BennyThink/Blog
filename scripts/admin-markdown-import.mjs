@@ -13,7 +13,7 @@ export const adminMarkdownImport = {
 		if (!/\/@emdash-cms\/admin\/dist\/App-[\w-]+\.js$/.test(id)) return;
 		const edits = [
 			[editorBinding, `${editorBinding}
-	const MarkdownImport = pluginAdmins["markdown-import"]?.MarkdownImport;
+	const MarkdownImport = pluginAdmins["dmesg-theme"]?.MarkdownImport;
 	const appendMarkdown = (blocks) => {
 		const editor = portableTextEditor;
 		if (!editor || editor.isDestroyed || !editor.isEditable) return false;
@@ -35,7 +35,7 @@ export const adminMarkdownImport = {
 			[bodyRenderer, bodyRenderer.replace("return room", "const renderedField = room")],
 			[bodyRendererEnd, `${bodyRendererEnd}
 															if (collection !== "posts" || !isDocumentBody || !MarkdownImport || rendersWidget(field)) return renderedField;
-															const showImport = !readOnly && !isViewing && manifest?.plugins?.["markdown-import"]?.enabled;
+															const showImport = !readOnly && !isViewing && manifest?.plugins?.["dmesg-theme"]?.enabled;
 															return jsxs(Fragment, { children: [showImport && jsx(MarkdownImport, {
 																locale: uiLocale,
 																disabled: !portableTextEditor,

@@ -94,16 +94,13 @@ const postsDateColumns = {
 			}
 			code = code.replace(before, () => after);
 		}
-		// Keep the legacy fields in the schema and database, but hide their
-		// controls in the content editor. EmDash marks each field wrapper with
-		// data-field=<slug>.
-		code = `if (typeof document !== "undefined" && !document.getElementById("dmesg-hidden-content-fields")) {
-	const style = document.createElement("style");
-	style.id = "dmesg-hidden-content-fields";
-	style.textContent = '[data-field="views"], [data-field="bigfa_ding"] { display: none !important; }';
-	document.head.appendChild(style);
-}
-${code}`;
+		// Skip the controls while keeping the legacy counters in the editor's data.
+		const renderFields = '(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {';
+		if (code.split(renderFields).length !== 2) {
+			this.error("The EmDash editor changed. Review the hidden legacy counter fields.");
+		}
+		code = code.replace(renderFields, `${renderFields}
+																			if (name === "views" || name === "bigfa_ding") return null;`);
 		// Match the existing date label in both the table header and sort menu.
 		const dateColumnLabels = /(field: dateSortField,\s+(?:sort,\s+onSortChange,\s+)?label: )_t\(\{\s+id: "mYGY3B",\s+message: "Date"\s+\}\)/g;
 		if ([...code.matchAll(dateColumnLabels)].length !== 2) {
@@ -172,12 +169,7 @@ export default defineConfig({
                 adminEntry: pluginImportPath("./src/plugins/admin.tsx"),
                 componentsEntry: pluginImportPath("./src/plugins/portable-text/index.ts"),
                 options: {},
-            }, {
-				id: "markdown-import", version: "0.1.0", format: "native",
-				entrypoint: pluginImportPath("./src/plugins/markdown-import/plugin.ts"),
-				adminEntry: pluginImportPath("./src/plugins/markdown-import/admin.tsx"),
-				options: {},
-			}],
+            }],
 			database: sqlite({ url: process.env.EMDASH_DATABASE_URL || "file:./data/sqlite/emdash.db" }),
 			storage: local({
 				directory: "./data/uploads",

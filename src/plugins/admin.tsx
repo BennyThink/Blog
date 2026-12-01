@@ -4,6 +4,8 @@ import type { getPagePrewarmStatus } from "../theme/page-prewarm";
 import type { SettingField } from "emdash";
 import "./admin.css";
 
+export { MarkdownImport } from "./markdown-import/admin.tsx";
+
 const tabs = [
   { id: "appearance", label: "外观与阅读", keys: [
     "announcements", "fortunes", "searchPlaceholder", "copyrightEnabled", "copyright",
