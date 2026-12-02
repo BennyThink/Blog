@@ -14,6 +14,26 @@ export const adminMarkdownImport = {
 		const edits = [
 			[editorBinding, `${editorBinding}
 	const MarkdownImport = pluginAdmins["dmesg-theme"]?.MarkdownImport;
+	const pasteTarget = React$1.useRef(null);
+	const rememberMarkdownPosition = () => {
+		const editor = portableTextEditor;
+		pasteTarget.current = editor && !editor.isDestroyed && editor.isEditable
+			? { editor, doc: editor.state.doc, selection: editor.state.selection.getBookmark() } : null;
+	};
+	const pasteMarkdown = (blocks) => {
+		const editor = portableTextEditor;
+		if (!pasteTarget.current || pasteTarget.current.editor !== editor || editor.isDestroyed || !editor.isEditable || editor.state.doc !== pasteTarget.current.doc) return false;
+		const { state } = editor;
+		const nodes = blocks.map((block) => state.schema.nodeFromJSON(block));
+		for (const node of nodes) node.check();
+		prosemirrorToPortableText({ type: "doc", content: nodes.map((node) => node.toJSON()) });
+		const tr = state.tr.setSelection(pasteTarget.current.selection.resolve(state.doc)).replaceSelection(new Slice(Fragment$1.fromArray(nodes), 0, 0));
+		editor.view.dispatch(closeHistoryGroup(state, tr.scrollIntoView()));
+		editor.view.dispatch(closeHistoryGroup(editor.state, editor.state.tr));
+		pasteTarget.current = null;
+		editor.view.focus();
+		return true;
+	};
 	const appendMarkdown = (blocks) => {
 		const editor = portableTextEditor;
 		if (!editor || editor.isDestroyed || !editor.isEditable) return false;
@@ -39,7 +59,7 @@ export const adminMarkdownImport = {
 															return jsxs(Fragment, { children: [showImport && jsx(MarkdownImport, {
 																locale: uiLocale,
 																disabled: !portableTextEditor,
-																onImport: appendMarkdown
+																onImport: appendMarkdown, onPasteOpen: rememberMarkdownPosition, onPaste: pasteMarkdown
 															}), renderedField] }, fieldKey);`],
 		];
 		for (const [before, after] of edits) {
