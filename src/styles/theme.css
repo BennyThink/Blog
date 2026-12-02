@@ -568,7 +568,8 @@ body .article-heading .article-dateline .byline .byline__avatars { display: none
 .article-comments .ec-comment-form-field { display: grid; gap: 6px; margin-block: 12px; font-size: 14px; }
 .article-comments .ec-comment-form-field :is(input, textarea) { width: 100%; padding: 10px 12px; color: var(--color-text); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 3px; font: inherit; }
 .article-comments .ec-comment-form-field :is(input, textarea):focus { outline: none; border-color: var(--color-brand); box-shadow: none; }
-.article-comments .ec-comment-form-submit { display: inline-flex; align-items: center; min-height: 48px; margin: 16px 0 20px; padding: 9px 22px; background: var(--color-brand); color: var(--color-on-brand); border-radius: 3px; font: inherit; cursor: pointer; }
+.article-comments .ec-comment-form-submit { display: inline-flex; align-items: center; min-height: 48px; margin: 16px 0 20px; padding: 9px 22px; background: light-dark(var(--color-brand), #315e4b); color: light-dark(var(--color-on-brand), #f2f7f4); border: 1px solid light-dark(transparent, #477761); border-radius: 3px; font: inherit; cursor: pointer; }
+.article-comments .ec-comment-form-submit:hover { background: light-dark(var(--color-brand-hover), #3b705a); }
 .article-comments .ec-comment-form-status { margin-top: 10px; }
 .article-copyright { margin: 20px 12px 0; padding: 10px 14px; border: 1px solid #8aa9d2; border-radius: 4px; background: #fbf8e8; box-shadow: none; color: #887755; font-size: 14px; line-height: 1.7; text-align: center; }
 .article-copyright p { margin: 0; }
@@ -598,16 +599,16 @@ body .article-heading .article-dateline .byline .byline__avatars { display: none
 .article-share-button.need-share-button-opened .need-share-button_dropdown { z-index: 10; }
 .article-comments > h2 { margin-top: 20px; }
 .article-comments .ec-comments-list { padding: 12px 20px 0; }
-.article-comments .ec-comment { margin: 0 0 12px; padding: 12px 15px 10px; border: 1px solid #eee; border-radius: 3px; background: #fbfdfb; }
+.article-comments .ec-comment { margin: 0 0 12px; padding: 12px 15px 10px; border: 1px solid light-dark(#eee, var(--color-border)); border-radius: 3px; background: light-dark(#fbfdfb, var(--color-surface)); }
 .article-comments .ec-comment-header { margin-bottom: 7px; }
-.article-comments .ec-comment-author { color: #555; font-weight: 500; }
-.article-comments .ec-comment-date { color: #aaa; }
-.article-comments .ec-comment-body { color: #555; font-size: 15px; line-height: 1.7; }
-.article-comments .ec-comment-replies { margin: 10px 0 0 10px; padding: 12px 0 0 10px; border: 0; border-top: 1px solid #e9efeb; }
-.article-comments .ec-comment-replies .ec-comment { background: #fff; }
+.article-comments .ec-comment-author { color: light-dark(#555, var(--color-text)); font-weight: 500; }
+.article-comments .ec-comment-date { color: light-dark(#aaa, var(--color-muted)); }
+.article-comments .ec-comment-body { color: light-dark(#555, var(--color-text-secondary)); font-size: 15px; line-height: 1.7; }
+.article-comments .ec-comment-replies { margin: 10px 0 0 10px; padding: 12px 0 0 10px; border: 0; border-top: 1px solid light-dark(#e9efeb, var(--color-border)); }
+.article-comments .ec-comment-replies .ec-comment { background: light-dark(#fff, var(--color-fill)); }
 .article-comments .comment-action { margin-left: 8px; padding: 0; border: 0; background: transparent; color: #00a67c; font: inherit; font-size: 13px; cursor: pointer; }
 .article-comments .comment-action:hover { color: #e34b4b; text-decoration: underline; }
-.article-comments .comment-replying-to { margin: 0 0 12px; padding: 8px 10px; border: 1px solid #e6eee9; background: #f6faf7; color: #666; font-size: 13px; }
+.article-comments .comment-replying-to { margin: 0 0 12px; padding: 8px 10px; border: 1px solid light-dark(#e6eee9, var(--color-border)); background: light-dark(#f6faf7, var(--color-fill)); color: light-dark(#666, var(--color-text-secondary)); font-size: 13px; }
 .article-comments .comment-replying-to[hidden] { display: none; }
 .article-comments .comment-replying-to button { margin-left: 10px; padding: 0; border: 0; background: transparent; color: #00a67c; cursor: pointer; }
 @media (max-width: 600px) { .article-random ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .article-authors > div { margin-left: 94px; } .article-author-avatar { left: 12px; } .article-nav { padding-inline: 12px; } }
