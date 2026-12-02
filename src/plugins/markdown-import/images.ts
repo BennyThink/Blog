@@ -23,6 +23,21 @@ async function remoteFile(url: URL, signal: AbortSignal) {
 	return new File([blob], `${name || "markdown-image"}.${extension}`, { type: blob.type });
 }
 
+function embeddedFile(source: string) {
+	const match = /^data:([^;,]+);base64,([a-z\d+/=\s]+)$/i.exec(source);
+	if (!match) return;
+	const mime = match[1].toLowerCase();
+	const extension = imageExtensions[mime];
+	if (!extension) throw new Error("UNSUPPORTED_IMAGE");
+	if (match[2].replace(/\s/g, "").length > Math.ceil(maxImageBytes / 3) * 4) throw new Error("IMAGE_TOO_LARGE");
+	let binary: string;
+	try { binary = atob(match[2].replace(/\s/g, "")); }
+	catch { throw new Error("UNSUPPORTED_IMAGE"); }
+	if (binary.length > maxImageBytes) throw new Error("IMAGE_TOO_LARGE");
+	const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+	return new File([bytes], `docx-image.${extension}`, { type: mime });
+}
+
 function remoteUrl(source: string) {
 	if (!/^https?:/i.test(source.trim())) return;
 	try {
@@ -34,23 +49,24 @@ function remoteUrl(source: string) {
 
 export function createImageImporter(signal: AbortSignal, archive?: NotionZip) {
 	const uploaded = new Map<string, UploadResult>();
-	return async (markdown: string, zh: boolean, page?: string, results: ImageResult[] = []) => {
+	return async (markdown: string, zh: boolean, page?: string, results: ImageResult[] = [], sourceFiles?: ReadonlyMap<string, File>) => {
 		const references: MarkdownImage[] = [];
 		const blocks = markdownToEditorBlocks(markdown, zh, references);
 		const images: (MarkdownNode | undefined)[] = [];
 		for (const reference of references) {
 			signal.throwIfAborted();
 			try {
+				const embedded = sourceFiles?.get(reference.source) ?? embeddedFile(reference.source);
 				const url = remoteUrl(reference.source);
 				const path = page && relativeImagePath(page, reference.source);
-				const key = url?.href ?? path;
+				const key = embedded ? reference.source : url?.href ?? path;
 				if (!key) throw new Error("UNSUPPORTED_SOURCE");
 				const existing = uploaded.get(key);
 				let outcome = existing;
 				if (!outcome) {
 					if (uploaded.size >= 100) throw new Error("TOO_MANY_IMAGES");
 					try {
-						const file = url ? await remoteFile(url, signal) : await archive!.image(path!);
+						const file = embedded ?? (url ? await remoteFile(url, signal) : await archive!.image(path!));
 						if (!file.size) throw new Error("UNSUPPORTED_IMAGE");
 						if (file.size > maxImageBytes) throw new Error("IMAGE_TOO_LARGE");
 						const media = await uploadMedia(file, { signal });

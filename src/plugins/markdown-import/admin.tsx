@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@cloudflare/kumo";
 import type { MarkdownNode } from "./convert.ts";
 import type { ImageResult } from "./images.ts";
-import { maxMarkdownBytes } from "./limits.ts";
+import { maxDocxBytes, maxMarkdownBytes } from "./limits.ts";
 import { openNotionZip, pageTitle, readMarkdown, type NotionZip } from "./notion-zip.ts";
 
 type PageResult = { path: string; images: ImageResult[]; error?: string; draftId?: string };
@@ -28,6 +28,8 @@ const errors: Record<string, [string, string]> = {
 	IMAGE_TIMEOUT: ["图片下载超时", "Image download timed out"],
 	DOWNLOAD_FAILED: ["无法下载图片", "Could not download the image"],
 	UPLOAD_FAILED: ["图片上传失败", "Image upload failed"],
+	DOCX_TOO_LARGE: ["Word 文件超出 32 MiB。", "The Word document exceeds 32 MiB."],
+	DOCX_INVALID: ["Word 文件损坏或正文无法解析。", "The Word document is damaged or its body cannot be parsed."],
 };
 
 export function MarkdownImport({ locale, disabled, onImport, onPasteOpen, onPaste, onCreateDraft }: {
@@ -50,8 +52,13 @@ export function MarkdownImport({ locale, disabled, onImport, onPasteOpen, onPast
 	const [results, setResults] = useState<PageResult[]>([]);
 	const selectorId = useId();
 	const zh = locale.startsWith("zh");
-	const label = zh ? "导入 Markdown 或 Notion ZIP" : "Import Markdown or Notion ZIP";
+	const label = zh ? "导入 Word、Markdown 或 Notion ZIP" : "Import Word, Markdown, or Notion ZIP";
 	const describe = (error: string) => errors[error]?.[zh ? 0 : 1] ?? error;
+	const imageLabel = (image: ImageResult) => {
+		if (image.alt.trim()) return image.alt;
+		if (/^(?:data:image\/|docx-image:)/i.test(image.source)) return zh ? "Word 内嵌图片" : "Embedded Word image";
+		return image.source.length > 80 ? `${image.source.slice(0, 77)}…` : image.source || (zh ? "图片" : "Image");
+	};
 
 	useEffect(() => () => {
 		operation.current?.abort();
@@ -88,6 +95,19 @@ export function MarkdownImport({ locale, disabled, onImport, onPasteOpen, onPast
 		event.currentTarget.value = "";
 		if (!file) return;
 		await run(async (signal) => {
+			if (/\.docx$/i.test(file.name)) {
+				if (file.size > maxDocxBytes) throw new Error("DOCX_TOO_LARGE");
+				const { docxToMarkdown } = await import("./docx.ts");
+				const converted = await docxToMarkdown(await file.arrayBuffer());
+				signal.throwIfAborted();
+				const { createImageImporter } = await import("./images.ts");
+				const images: ImageResult[] = [];
+				const blocks = await createImageImporter(signal)(converted.markdown, zh, undefined, images, converted.images);
+				signal.throwIfAborted();
+				const error = !blocks.length ? "NO_CONTENT" : onImport(blocks) ? undefined : "EDITOR_CHANGED";
+				setResults([{ path: file.name, images, error }]);
+				return;
+			}
 			if (/\.zip$/i.test(file.name)) {
 				const opened = await openNotionZip(file);
 				if (signal.aborted || !opened.pages.length) {
@@ -100,7 +120,7 @@ export function MarkdownImport({ locale, disabled, onImport, onPasteOpen, onPast
 				setSelected(opened.pages.length === 1 ? opened.pages : []);
 				return;
 			}
-			if (!/\.md$/i.test(file.name)) throw new Error(zh ? "请选择 .md 或 .zip 文件。" : "Choose a .md or .zip file.");
+			if (!/\.md$/i.test(file.name)) throw new Error(zh ? "请选择 .docx、.md 或 .zip 文件。" : "Choose a .docx, .md, or .zip file.");
 			if (file.size > maxMarkdownBytes) throw new Error("MARKDOWN_TOO_LARGE");
 			const markdown = readMarkdown(await file.arrayBuffer());
 			const { createImageImporter } = await import("./images.ts");
@@ -157,7 +177,7 @@ export function MarkdownImport({ locale, disabled, onImport, onPasteOpen, onPast
 
 	return (
 		<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-			<input ref={input} type="file" accept=".md,.zip" aria-label={label} hidden onChange={importFile} />
+			<input ref={input} type="file" accept=".docx,.md,.zip" aria-label={label} hidden onChange={importFile} />
 			<Button type="button" size="sm" variant="secondary" disabled={disabled || busy || pasteOpen || !!archive} onClick={() => input.current?.click()}>
 				{label}
 			</Button>
@@ -196,8 +216,9 @@ export function MarkdownImport({ locale, disabled, onImport, onPasteOpen, onPast
 					{path} · {error ? <span className="text-kumo-danger">{describe(error)}</span> : draftId
 						? <a className="underline" href={`/_emdash/admin/content/posts/${encodeURIComponent(draftId)}`}>{zh ? "已创建草稿" : "Draft created"}</a>
 						: (zh ? "已导入正文" : "Imported into the body")}
-					{!!images.length && <ul className="ml-4 list-disc">{images.map((image, index) => <li key={index} title={image.source}>
-						{image.alt || image.source || (zh ? "图片" : "Image")} · {image.error ? describe(image.error) : image.reused
+					{!!images.length && <ul className="ml-4 list-disc">{images.map((image, index) => <li key={index}
+						title={/^(?:data:image\/|docx-image:)/i.test(image.source) ? undefined : image.source}>
+						{imageLabel(image)} · {image.error ? describe(image.error) : image.reused
 							? (zh ? "已复用媒体项" : "Reused media item") : (zh ? "已存入媒体库" : "Saved to Media Library")}
 					</li>)}</ul>}
 				</li>)}

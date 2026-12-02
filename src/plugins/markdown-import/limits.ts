@@ -1,4 +1,5 @@
 export const maxMarkdownBytes = 1024 * 1024;
+export const maxDocxBytes = 32 * 1024 * 1024;
 export const maxImageBytes = 5 * 1024 * 1024;
 
 export const imageExtensions: Record<string, string> = {

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import {
 	portableTextSchema,
 	portableTextToProsemirror,
@@ -112,4 +113,25 @@ test("remote image download refuses non-public targets and nonstandard ports", a
 	assert.equal(publicAddress("2606:4700:4700::1111"), true);
 	await assert.rejects(downloadImage("http://127.0.0.1/a.png"), { message: "BLOCKED_TARGET" });
 	await assert.rejects(downloadImage("https://example.com:8443/a.png"), { message: "BLOCKED_TARGET" });
+});
+
+test("DOCX conversion feeds paragraphs, lists, tables and embedded images into the native pipeline", async () => {
+	const { docxToMarkdown } = await import("../src/plugins/markdown-import/docx.ts");
+	const fixture = async (name) => {
+		const bytes = await readFile(new URL(`../node_modules/mammoth/test/test-data/${name}.docx`, import.meta.url));
+		return docxToMarkdown(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+	};
+
+	assert.match((await fixture("single-paragraph")).markdown, /Walking on imported air/);
+	const list = markdownToEditorBlocks((await fixture("simple-list")).markdown, false);
+	assert.equal(list[0].type, "bulletList");
+	const table = markdownToEditorBlocks((await fixture("tables")).markdown, false);
+	assert.equal(table.find(({ type }) => type === "table")?.content?.[1].content?.[1].content?.[0].content?.[0].text, "Bottom right");
+	const images = [];
+	const picture = await fixture("tiny-picture");
+	markdownToEditorBlocks(picture.markdown, false, images);
+	assert.equal(images[0].source, "docx-image:0");
+	assert.equal(picture.images.get("docx-image:0").type, "image/png");
+	assert.ok(picture.images.get("docx-image:0").size > 0);
+	await assert.rejects(docxToMarkdown(new ArrayBuffer(20)), { message: "DOCX_INVALID" });
 });
