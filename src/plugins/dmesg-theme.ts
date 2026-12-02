@@ -1,6 +1,6 @@
 import { getPageCacheStats, invalidateCachedPosts, invalidatePageCache } from "../theme/page-cache.ts";
 import { cancelPagePrewarm, getPagePrewarmStatus, queuePostPrewarm, runPagePrewarm } from "../theme/page-prewarm.ts";
-import { definePlugin } from "emdash";
+import { definePlugin, pluginResponse } from "emdash";
 import type { PluginAdminConfig, PluginContext } from "emdash";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { getRequestContext, runWithContext } from "emdash";
@@ -24,6 +24,28 @@ export function createPlugin() {
       portableTextBlocks: portableTextBlocks as PluginAdminConfig["portableTextBlocks"],
     },
     routes: {
+      "markdown-image": {
+        permission: "media:upload",
+        methods: ["POST"],
+        request: { body: "json", maxBytes: 8192 },
+        response: "raw",
+        handler: async ({ input }) => {
+          const source = (input as { url?: unknown } | null)?.url;
+          if (typeof source !== "string" || source.length > 4096) {
+            return pluginResponse({ status: 400, body: { kind: "text", value: "INVALID_URL" } });
+          }
+          try {
+            const { downloadImage } = await import("./markdown-import/remote.ts");
+            const { mime, bytes } = await downloadImage(source);
+            return pluginResponse({
+              headers: { "Content-Type": mime, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+              body: { kind: "bytes", value: bytes },
+            });
+          } catch (error) {
+            return pluginResponse({ status: 422, body: { kind: "text", value: error instanceof Error ? error.message : "DOWNLOAD_FAILED" } });
+          }
+        },
+      },
       "page-cache": {
         permission: "plugins:manage",
         methods: ["GET", "POST"],

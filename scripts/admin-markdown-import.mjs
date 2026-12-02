@@ -34,6 +34,19 @@ export const adminMarkdownImport = {
 		editor.view.focus();
 		return true;
 	};
+	const createMarkdownDraft = async (title, blocks) => {
+		const editor = portableTextEditor;
+		if (!editor || editor.isDestroyed || !editor.isEditable) throw new Error("EDITOR_CHANGED");
+		const nodes = blocks.map((block) => editor.state.schema.nodeFromJSON(block));
+		for (const node of nodes) node.check();
+		const content = prosemirrorToPortableText({ type: "doc", content: nodes.map((node) => node.toJSON()) });
+		const draft = await createContent(collection, {
+			data: { [titleField ?? "title"]: title, content },
+			status: "draft",
+			locale: entryLocale ?? undefined
+		});
+		return draft.id;
+	};
 	const appendMarkdown = (blocks) => {
 		const editor = portableTextEditor;
 		if (!editor || editor.isDestroyed || !editor.isEditable) return false;
@@ -59,7 +72,7 @@ export const adminMarkdownImport = {
 															return jsxs(Fragment, { children: [showImport && jsx(MarkdownImport, {
 																locale: uiLocale,
 																disabled: !portableTextEditor,
-																onImport: appendMarkdown, onPasteOpen: rememberMarkdownPosition, onPaste: pasteMarkdown
+																onImport: appendMarkdown, onPasteOpen: rememberMarkdownPosition, onPaste: pasteMarkdown, onCreateDraft: createMarkdownDraft
 															}), renderedField] }, fieldKey);`],
 		];
 		for (const [before, after] of edits) {

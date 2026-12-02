@@ -127,7 +127,7 @@ export default defineConfig({
 	},
 	vite: {
 		// Bump when admin dependency transforms change so dev does not reuse stale code.
-		cacheDir: "node_modules/.vite-dmesg-admin-v2",
+		cacheDir: "node_modules/.vite-dmesg-admin-v3",
 		plugins: [themePluginCard, postsDateColumns, adminComments, adminMarkdownImport],
 		optimizeDeps: {
 			rolldownOptions: { plugins: [themePluginCard, postsDateColumns, adminComments, adminMarkdownImport] },

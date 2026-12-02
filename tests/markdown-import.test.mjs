@@ -54,3 +54,62 @@ test("images stay in position as text, including references and raw HTML", () =>
 	assert.ok(!saved[2].markDefs?.length);
 	assert.deepEqual(markdownToEditorBlocks(" \r\n\t\n", true), []);
 });
+
+test("resolved images survive the editor round trip in order with each reference's alt text", async () => {
+	const { liftImages } = await import("../src/plugins/markdown-import/images.ts");
+	const references = [];
+	const blocks = markdownToEditorBlocks(
+		"前 ![截图一](pics/图.png) 中 ![缺失](lost.png) ![截图二](pics/图.png) 后\n\n" +
+		"> ![引用](pics/图.png)\n\n- 包含 ![列表](pics/图.png) 的项目\n\n" +
+		"| 表格 | 第二列 |\n| --- | --- |\n| 前 ![表格](pics/图.png) 后 | 内容 |",
+		true, references,
+	);
+	const images = references.map(({ source, alt }) => source === "lost.png" ? undefined : {
+		type: "image", attrs: { mediaId: "local-image", src: "/_emdash/api/media/file/local.png", alt },
+	});
+	const doc = schema.nodeFromJSON({ type: "doc", content: blocks.flatMap((block) => liftImages(block, images)) });
+	doc.check();
+	const saved = prosemirrorToPortableText(doc.toJSON());
+	const reloaded = schema.nodeFromJSON(portableTextToProsemirror(saved));
+	reloaded.check();
+	assert.deepEqual(saved.slice(0, 5).map((block) => block.alt ?? block.children?.map(({ text }) => text).join("")), [
+		"前 ", "截图一", " 中 ［待插入图片：缺失］ ", "截图二", " 后",
+	]);
+	const savedImages = saved.filter(({ _type }) => _type === "image");
+	assert.deepEqual(savedImages.map(({ alt }) => alt), ["截图一", "截图二", "引用", "列表", "表格"]);
+	assert.ok(savedImages.every(({ asset }) => asset._ref === "local-image"));
+});
+
+test("Notion ZIP indexes ordinary pages and resolves encoded assets relative to each page", async () => {
+	const { BlobWriter, TextReader, ZipWriter } = await import("@zip.js/zip.js");
+	const { openNotionZip, pageTitle, relativeImagePath } = await import("../src/plugins/markdown-import/notion-zip.ts");
+	const zip = new ZipWriter(new BlobWriter(), { useWebWorkers: false });
+	const page = "父目录/中文页面 abcdef1234567890abcdef1234567890.md";
+	await zip.add(page, new TextReader("![截图](../图片/%E5%9B%BE.png)"));
+	await zip.add("图片/图.png", new TextReader("blob"));
+	await zip.add("父目录/数据库_all.csv", new TextReader("name\nrow"));
+	await zip.add("父目录/数据库/行.md", new TextReader("database row"));
+	const archive = await openNotionZip(await zip.close());
+	try {
+		assert.deepEqual(archive.pages, [page]);
+		assert.equal(pageTitle(page), "中文页面");
+		assert.match(await archive.markdown(page), /截图/);
+		assert.equal(relativeImagePath(page, "../图片/%E5%9B%BE.png"), "图片/图.png");
+		assert.equal(relativeImagePath(page, "../../图.png"), undefined);
+		assert.equal((await archive.image("图片/图.png")).type, "image/png");
+		await assert.rejects(archive.image("图片/缺失.png"), { message: "IMAGE_MISSING" });
+	} finally {
+		await archive.close();
+	}
+});
+
+test("remote image download refuses non-public targets and nonstandard ports", async () => {
+	const { downloadImage, publicAddress } = await import("../src/plugins/markdown-import/remote.ts");
+	for (const address of ["127.0.0.1", "169.254.169.254", "100.64.0.1", "::1", "::ffff:10.0.0.1", "fc00::1", "2002:a00:1::", "64:ff9b::a00:1"]) {
+		assert.equal(publicAddress(address), false, address);
+	}
+	assert.equal(publicAddress("1.1.1.1"), true);
+	assert.equal(publicAddress("2606:4700:4700::1111"), true);
+	await assert.rejects(downloadImage("http://127.0.0.1/a.png"), { message: "BLOCKED_TARGET" });
+	await assert.rejects(downloadImage("https://example.com:8443/a.png"), { message: "BLOCKED_TARGET" });
+});
