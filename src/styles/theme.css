@@ -568,8 +568,26 @@ body .article-heading .article-dateline .byline .byline__avatars { display: none
 .article-comments .ec-comment-form-field { display: grid; gap: 6px; margin-block: 12px; font-size: 14px; }
 .article-comments .ec-comment-form-field :is(input, textarea) { width: 100%; padding: 10px 12px; color: var(--color-text); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 3px; font: inherit; }
 .article-comments .ec-comment-form-field :is(input, textarea):focus { outline: none; border-color: var(--color-brand); box-shadow: none; }
-.article-comments .ec-comment-form-submit { display: inline-flex; align-items: center; min-height: 48px; margin: 16px 0 20px; padding: 9px 22px; background: light-dark(var(--color-brand), #315e4b); color: light-dark(var(--color-on-brand), #f2f7f4); border: 1px solid light-dark(transparent, #477761); border-radius: 3px; font: inherit; cursor: pointer; }
-.article-comments .ec-comment-form-submit:hover { background: light-dark(var(--color-brand-hover), #3b705a); }
+.article-comments .ec-comment-form-submit {
+  --ec-form-submit-bg: light-dark(var(--color-brand), #315e4b);
+  --ec-form-submit-color: light-dark(var(--color-on-brand), #f2f7f4);
+  --ec-form-submit-bg-dark: var(--ec-form-submit-bg);
+  --ec-form-submit-color-dark: var(--ec-form-submit-color);
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 16px 0 20px;
+  padding: 9px 22px;
+  background: var(--ec-form-submit-bg);
+  color: var(--ec-form-submit-color);
+  border: 1px solid light-dark(transparent, #477761);
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+}
+.article-comments .ec-comment-form-submit:hover {
+  --ec-form-submit-bg: light-dark(var(--color-brand-hover), #3b705a);
+}
 .article-comments .ec-comment-form-status { margin-top: 10px; }
 .article-copyright { margin: 20px 12px 0; padding: 10px 14px; border: 1px solid #8aa9d2; border-radius: 4px; background: #fbf8e8; box-shadow: none; color: #887755; font-size: 14px; line-height: 1.7; text-align: center; }
 .article-copyright p { margin: 0; }
@@ -581,16 +599,16 @@ body .article-heading .article-dateline .byline .byline__avatars { display: none
 .article-actions .article-like:hover, .article-actions .article-like[aria-pressed="true"] { background: #f17067; color: #fff; }
 .article-actions .article-like:disabled { border-color: #d6d6d6; background: #e5e5e5; color: #777; cursor: default; }
 .article-share-button { background: #5fcec0 !important; color: #fff !important; }
-.article-nav { overflow: hidden; display: flex; justify-content: space-between; padding: 15px 20px; border: 0; border-top: 1px solid #f2f2f2; background: #fbfbfb; color: #bbb; font-size: .9375rem; }
+.article-nav { overflow: hidden; display: flex; justify-content: space-between; padding: 15px 20px; border: 0; border-top: 1px solid light-dark(#f2f2f2, var(--color-border)); background: light-dark(#fbfbfb, var(--color-surface)); color: light-dark(#bbb, var(--color-muted)); font-size: .9375rem; }
 .article-nav a { display: block; max-width: 50%; color: var(--color-brand); }
 .article-nav-next { margin-inline-start: auto; text-align: right; }
-.article-authors { position: relative; display: block; min-height: 130px; margin-top: 20px; padding: 15px 20px; border: 0; border-radius: 0; background: #fff; }
+.article-authors { position: relative; display: block; min-height: 130px; margin-top: 20px; padding: 15px 20px; border: 0; border-radius: 0; background: light-dark(#fff, var(--color-surface)); color: var(--color-text); }
 .article-authors h2 { margin: 0 0 4px; font-size: 14px; font-weight: 400; }
 .article-authors p { margin: 0 0 4px; font-size: 14px; line-height: 1.5; }
 .article-authors > div { margin-left: 115px; min-height: 100px; }
 .article-author-avatar { position: absolute; top: 15px; left: 20px; width: 90px; height: 100px; border-radius: 0; object-fit: cover; }
 .article-author-avatar--fallback { border-radius: 50%; width: 72px; height: 72px; left: 25px; top: 24px; }
-.article-random { overflow: hidden; margin: 10px 0; padding: 20px 10px 0; border: 0; background: #fff; }
+.article-random { overflow: hidden; margin: 10px 0; padding: 20px 10px 0; border: 0; background: light-dark(#fff, var(--color-surface)); color: var(--color-text); }
 .article-random ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; }
 .article-random li { min-width: 0; padding: 0 10px 15px; }
 .article-random li a { display: block; color: var(--color-brand); text-decoration: none; }
