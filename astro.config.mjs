@@ -42,7 +42,7 @@ const postsDateColumns = {
 
 		// Reuse the admin's server-side sorting and date formatting for the Posts list.
 		const publicationLabel = '_t({ id: "vaizKG", message: "Publication date" })';
-		const colSpan = "const colSpan = (i18n$10 ? 5 : 4) + listColumns.length + extensionColumns.length + (bulkEnabled ? 1 : 0)";
+		const colSpan = "const colSpan = (i18n$11 ? 5 : 4) + listColumns.length + extensionColumns.length + (bulkEnabled ? 1 : 0)";
 		const edits = [
 			{
 				before: 'field: manifest?.collections[collection]?.dateField ?? "updatedAt",',

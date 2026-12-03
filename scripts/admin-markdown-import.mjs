@@ -1,10 +1,10 @@
 const editorBinding = `const rendersWidget = React$1.useCallback((field) => resolvePluginFieldWidget(field.widget, pluginAdmins, manifest) !== null, [manifest, pluginAdmins]);`;
 
-const bodyRenderer = `return room ? /* @__PURE__ */ jsx(RoomFieldRenderer, {`;
-const bodyRendererEnd = `...fieldProps
-															}, fieldKey);`;
+const bodyRenderer = `const fieldEl = room ? /* @__PURE__ */ jsx(RoomFieldRenderer, {`;
+const bodyRendererEnd = `}, fieldKey);
+																const showFieldComments =`;
 
-// EmDash 1.6 has no extension slot beside the body editor. Use its existing
+// EmDash has no extension slot beside the body editor. Use its existing
 // editor instance so the import participates in undo, autosave, and co-editing.
 export const adminMarkdownImport = {
 	name: "dmesg-admin-markdown-import",
@@ -65,15 +65,17 @@ export const adminMarkdownImport = {
 		editor.view.focus();
 		return true;
 	};`],
-			[bodyRenderer, bodyRenderer.replace("return room", "const renderedField = room")],
-			[bodyRendererEnd, `${bodyRendererEnd}
-															if (collection !== "posts" || !isDocumentBody || !MarkdownImport || rendersWidget(field)) return renderedField;
+			[bodyRenderer, bodyRenderer.replace("const fieldEl", "let fieldEl")],
+			[bodyRendererEnd, `}, fieldKey);
+																if (collection === "posts" && isDocumentBody && MarkdownImport && !rendersWidget(field)) {
 															const showImport = !readOnly && !isViewing && manifest?.plugins?.["dmesg-theme"]?.enabled;
-															return jsxs(Fragment, { children: [showImport && jsx(MarkdownImport, {
+															fieldEl = jsxs(Fragment, { children: [showImport && jsx(MarkdownImport, {
 																locale: uiLocale,
 																disabled: !portableTextEditor,
 																onImport: appendMarkdown, onPasteOpen: rememberMarkdownPosition, onPaste: pasteMarkdown, onCreateDraft: createMarkdownDraft
-															}), renderedField] }, fieldKey);`],
+															}), fieldEl] }, fieldKey);
+																}
+																const showFieldComments =`],
 		];
 		for (const [before, after] of edits) {
 			if (code.split(before).length !== 2) this.error("The EmDash body editor changed. Review the Markdown import integration.");

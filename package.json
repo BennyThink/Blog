@@ -25,11 +25,11 @@
     "@astrojs/node": "^11.1.5",
     "@astrojs/react": "^7.0.0",
     "@cloudflare/kumo": "2.19.0",
-    "@emdash-cms/auth": "1.6.0",
-    "@emdash-cms/sandbox-workerd": "0.9.8",
+    "@emdash-cms/auth": "1.7.0",
+    "@emdash-cms/sandbox-workerd": "0.9.9",
     "@zip.js/zip.js": "2.25.1",
     "astro": "^7.3.2",
-    "emdash": "1.6.0",
+    "emdash": "1.7.0",
     "entities": "6.0.1",
     "ip2region.js": "^3.1.8",
     "ipaddr.js": "2.5.0",
@@ -45,17 +45,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@emdash-cms/admin": "1.6.0",
+    "@emdash-cms/admin": "1.7.0",
     "@types/turndown": "^5.0.6",
     "lightningcss": "^1.33.0"
-  },
-  "overrides": {
-    "@emdash-cms/gutenberg-to-portable-text": {
-      "parse5": "$parse5"
-    },
-    "miniflare": {
-      "sharp": "0.35.6",
-      "undici": "7.30.2"
-    }
   }
 }
