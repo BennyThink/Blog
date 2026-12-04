@@ -17,7 +17,7 @@ import ArticleExtras from "../components/ArticleExtras.astro";
 import Byline from "../components/Byline.astro";
 import ArticleIcon from "../components/ArticleIcon.astro";
 import { formatDate } from "../utils/locale";
-import { getContentCharacterCount } from "../utils/reading-time";
+import { getContentWordCount } from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import { resolveSiteOrigin } from "../utils/site-origin";
 import { isLegacyExportRequest } from "../utils/legacy-request";
@@ -97,7 +97,7 @@ const author = bylines[0]?.byline ?? post.data.byline;
 const authorName = author?.displayName ?? "本站作者";
 const commentCount = await getCommentCount("posts", post.data.id);
 const authorHref = author?.slug ? `/author/${encodeURIComponent(author.slug)}` : undefined;
-const wordCount = getContentCharacterCount(post.data.content);
+const wordCount = getContentWordCount(post.data.content);
 const formatAge = (date: Date) => {
 	const years = Math.floor((Date.now() - date.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
 	return years > 0 ? `${years} 年前` : formatDate(date, "long");

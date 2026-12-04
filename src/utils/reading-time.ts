@@ -5,6 +5,8 @@ const CJK_CHARACTERS_PER_MINUTE = 500;
 const WHITESPACE_REGEX = /\s+/;
 const CJK_CHARACTER_REGEX =
 	/\p{Script=Han}|\p{Script=Hangul}|\p{Script=Hiragana}|\p{Script=Katakana}/gu;
+const WORD_COUNT_REGEX =
+	/\p{Script=Han}|\p{Script=Hangul}|\p{Script=Hiragana}|\p{Script=Katakana}|[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;
 
 type PortableTextSpan = {
 	_type: string;
@@ -45,22 +47,22 @@ export function extractText(blocks: PortableTextBlock[] | undefined): string {
 		.join(" ");
 }
 
-/** Match the WordPress theme's count_words(): count visible content characters, excluding whitespace. */
-export function getContentCharacterCount(blocks: PortableTextBlock[] | undefined): number {
-	const collect = (value: unknown): string => {
-		if (Array.isArray(value)) return value.map(collect).join("");
+/** Count CJK characters individually and other words as units. */
+export function getContentWordCount(blocks: PortableTextBlock[] | undefined): number {
+	const collect = (value: unknown, separator = " "): string => {
+		if (Array.isArray(value)) return value.map((item) => collect(item)).join(separator);
 		if (!value || typeof value !== "object") return "";
 		const record = value as Record<string, unknown>;
 		let result = "";
 		if (typeof record.text === "string") result += record.text;
 		if (typeof record.code === "string") result += record.code;
 		for (const key of ["children", "content", "rows", "cells", "blocks"]) {
-			if (record[key]) result += collect(record[key]);
+			if (record[key]) result += `${key === "children" ? "" : " "}${collect(record[key], key === "children" ? "" : " ")}`;
 		}
 		return result;
 	};
 	const text = collect(blocks).replace(/<[^>]*>/g, "");
-	return [...text.replace(/\s/gu, "")].length;
+	return text.match(WORD_COUNT_REGEX)?.length ?? 0;
 }
 
 /**
