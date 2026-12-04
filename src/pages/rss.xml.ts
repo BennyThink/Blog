@@ -1,9 +1,10 @@
 import { postPath } from "../utils/post-url";
 import type { APIRoute } from "astro";
-import { extractPlainText, getEmDashCollection, getSiteSettings } from "emdash";
+import { getEmDashCollection, getSiteSettings } from "emdash";
 
 import { getSiteLocale } from "../utils/locale";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
+import { renderRssContent } from "../utils/rss-content";
 
 export const GET: APIRoute = async ({ site, url }) => {
 	const siteUrl = site ?? new URL(url.origin);
@@ -21,15 +22,16 @@ export const GET: APIRoute = async ({ site, url }) => {
 
 			const postUrl = new URL(postPath(post.id), siteUrl).href;
 			const title = escapeXml(post.data.title || "Untitled");
-			const content = escapeXml(extractPlainText(post.data.content) || post.data.excerpt || "");
+			const content = renderRssContent(post.data.content, siteUrl)
+				|| `<p>${escapeXml(post.data.excerpt || "")}</p>`;
 
 			return `    <item>
       <title>${title}</title>
       <link>${postUrl}</link>
       <guid isPermaLink="true">${postUrl}</guid>
       <pubDate>${pubDate}</pubDate>
-      <description>${content}</description>
-      <content:encoded>${content}</content:encoded>
+      <description>${escapeXml(content)}</description>
+      <content:encoded>${escapeXml(content)}</content:encoded>
     </item>`;
 		})
 		.filter(Boolean)
