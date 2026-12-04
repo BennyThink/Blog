@@ -88,9 +88,9 @@ const foundedAt = [firstPost?.published_at, firstPage?.published_at]
   .filter((date): date is string => Boolean(date))
   .sort()[0];
 const founded = foundedAt ? siteDate.format(new Date(foundedAt)).replace(/-0/g, "-") : "—";
-const runningDays = foundedAt
+const runningDays = Math.floor(foundedAt
   ? Math.max(0, (Date.parse(siteDate.format(new Date())) - Date.parse(foundedAt)) / 86_400_000)
-  : 0;
+  : 0);
 // Migration rewrote modified timestamps, so use the latest article publication.
 const lastUpdate = postStats.latest ? siteDate.format(new Date(postStats.latest)).replace(/-0/g, "-") : "—";
 const stats = [
